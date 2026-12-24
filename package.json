@@ -7,7 +7,7 @@
   "author": "SİSTEK Bilişim ve Güvenlik (https://ereglisistek.com.tr)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sistekbilisim/fixdesk-jira.git"
+    "url": "git+https://github.com/bbanazili/fixdesk-jira.git"
   },
   "private": true,
   "scripts": {
