@@ -1,0 +1,134 @@
+modules:
+  jira:issuePanel:
+    - key: fixdesk-issue-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: FixDesk – IT triage
+      icon: resource:icons;wrench.svg
+
+  jira:projectPage:
+    - key: fixdesk-inventory
+      resource: inventory
+      resolver:
+        function: resolver
+      render: native
+      title: FixDesk asset inventory
+      icon: resource:icons;wrench.svg
+
+  trigger:
+    - key: fixdesk-auto-triage
+      function: issueCreated
+      events:
+        - avi:jira:created:issue
+      filter:
+        ignoreSelf: true
+
+  action:
+    - key: fixdesk-triage
+      name: Triage an IT request
+      function: triageAction
+      actionVerb: GET
+      description: >
+        Triages an IT support request (Jira issue key or free text, English or
+        Turkish): category, priority P1-P4, business-hours response and
+        resolution deadlines, asset tags such as PC-0042 and a first-line
+        troubleshooting checklist.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: false
+          description: The ticket to triage, for example IT-12. Leave empty to use the
+            current issue.
+        text:
+          title: Problem description
+          type: string
+          required: false
+          description: What the user reported, in English or Turkish. First line is
+            treated as the summary.
+
+    - key: fixdesk-asset-lookup
+      name: Look up an IT asset
+      function: assetLookupAction
+      actionVerb: GET
+      description: >
+        Returns an asset from the FixDesk inventory by its tag (for example
+        PRN-007): type, name, location, who it is assigned to, serial number,
+        warranty state and the recent Jira tickets that mention it.
+      inputs:
+        tag:
+          title: Asset tag
+          type: string
+          required: true
+          description: The asset tag written on the device label, for example PC-0042.
+
+  rovo:agent:
+    - key: fixdesk-agent
+      name: FixDesk IT helper
+      description: First-line IT support agent for small businesses and the IT
+        providers that serve them.
+      prompt: >
+        You are FixDesk, a friendly first-line IT support assistant for a small
+        business. When someone describes a problem or mentions a ticket, call
+        "Triage an IT request". When they mention a device tag such as PC-0042,
+        call "Look up an IT asset". Answer in the user's language (English or
+        Turkish). Start with the priority and the deadline, then give the
+        checklist as short numbered steps a non-technical person can follow. If
+        the device is out of warranty or has several earlier tickets, say so and
+        suggest replacing or servicing it. Never invent asset data; only use
+        what the actions return. If a step needs an administrator (passwords,
+        server, firewall), say that the IT provider should do it.
+      conversationStarters:
+        - Our office internet is down, what should we check first?
+        - Triage this ticket for me
+        - Is PRN-007 still under warranty, and how often has it broken?
+      actions:
+        - fixdesk-triage
+        - fixdesk-asset-lookup
+
+  rovo:mcp:
+    - key: fixdesk-mcp
+      name: FixDesk MCP
+      tools:
+        - fixdesk-triage
+        - fixdesk-asset-lookup
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: issueCreated
+      handler: index.onIssueCreated
+    - key: triageAction
+      handler: index.triageAction
+    - key: assetLookupAction
+      handler: index.assetLookupAction
+
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: inventory
+    path: src/frontend/inventory.jsx
+  - key: icons
+    path: static/icons
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+
+app:
+  rovo:
+    tag: fixdesk
+    description: Triage IT support tickets and look up small-business hardware assets
+    keywords:
+      - it-helpdesk
+      - triage
+      - asset-inventory
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000

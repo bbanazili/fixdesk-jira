@@ -1,0 +1,9 @@
+tag,type,name,location,assignedTo,serial,purchaseDate,warrantyEnd,notes
+PC-0042,computer,HP ProDesk 400 G7,Accounting,Ayse,DEMO-0001,2023-02-01,2026-02-01,Main accounting PC
+LT-0007,laptop,Lenovo ThinkPad E14,Sales,Mehmet,DEMO-0002,2024-09-15,2026-12-31,
+PRN-007,printer,HP LaserJet Pro M428,Front desk,,DEMO-0003,2024-05-10,2027-05-10,Shared printer
+CAM-03,camera,Hikvision dome camera,Warehouse door,,DEMO-0004,2022-06-01,2024-06-01,
+NVR-1,nvr,Hikvision 8-channel NVR,Server cabinet,,DEMO-0005,2022-06-01,2025-06-01,
+SW-01,switch,TP-Link 24-port switch,Server cabinet,,DEMO-0006,2021-03-20,,
+UPS-01,ups,APC Back-UPS 1500,Server cabinet,,DEMO-0007,2023-11-11,2025-11-11,Battery replaced 2025
+POS-1,other,Cash register terminal,Shop,,,2024-01-05,2027-01-05,Tag prefix POS is not in the default list
